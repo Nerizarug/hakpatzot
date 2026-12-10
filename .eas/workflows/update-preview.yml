@@ -1,0 +1,8 @@
+name: Publish update (preview)
+
+jobs:
+  update:
+    name: Publish OTA update to preview
+    type: update
+    params:
+      channel: preview
