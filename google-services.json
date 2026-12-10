@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "149199272222",
+    "project_id": "hakpatzot",
+    "storage_bucket": "hakpatzot.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:149199272222:android:48e173220eee763d5bf10f",
+        "android_client_info": {
+          "package_name": "com.nerizarug.hakpatzot"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB5wgFnzKAXCpUuOzpXMjbLHFdEJ-wIFyM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
