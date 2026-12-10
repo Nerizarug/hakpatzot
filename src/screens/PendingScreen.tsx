@@ -4,9 +4,9 @@ import { getAuth, signOut } from '@react-native-firebase/auth';
 import { colors, s } from '../ui';
 
 /** משתמש חדש ממתין לאישור מנהל. עד האישור הוא לא מקבל הקפצות ולא רואה אירועים. */
-export default function PendingScreen({ name }: { name: string }) {
+export default function PendingScreen({ name, phone }: { name: string; phone?: string }) {
   function logout() {
-    Alert.alert('התנתקות', 'להתנתק מהאפליקציה?', [
+    Alert.alert('ביטול הבקשה', 'הבקשה הזו תבוטל, ותצטרך להירשם מחדש. להמשיך?', [
       { text: 'ביטול', style: 'cancel' },
       { text: 'התנתק', style: 'destructive', onPress: () => signOut(getAuth()) },
     ]);
@@ -29,11 +29,14 @@ export default function PendingScreen({ name }: { name: string }) {
       </Text>
       <View style={[s.card, { marginTop: 28 }]}>
         <Text style={[s.muted, { textAlign: 'center' }]}>
-          טלפון: {getAuth().currentUser?.phoneNumber?.replace('+972', '0') ?? ''}
+          טלפון: {phone?.replace('+972', '0') ?? ''}
+        </Text>
+        <Text selectable style={[s.muted, { textAlign: 'center', fontSize: 11, marginTop: 6, color: colors.faint }]}>
+          קוד משתמש: {getAuth().currentUser?.uid}
         </Text>
       </View>
       <Pressable onPress={logout} hitSlop={12} style={{ alignSelf: 'center', marginTop: 20 }}>
-        <Text style={{ color: colors.faint, fontSize: 14 }}>התנתק</Text>
+        <Text style={{ color: colors.faint, fontSize: 14 }}>שינוי פרטים / ביטול הבקשה</Text>
       </Pressable>
     </View>
   );

@@ -71,6 +71,11 @@ export default function UsersScreen({ onBack }: { onBack: () => void }) {
           <Text style={[s.h2, { marginTop: 0 }]}>ממתינים לאישור</Text>
           {pending.length ? <Badge n={pending.length} /> : null}
         </View>
+        {pending.length ? (
+          <Text style={[s.muted, { marginBottom: 10 }]}>
+            ההרשמה בלי קוד SMS, כך שהשם והמספר לא מאומתים. לפני שמאשרים – כדאי להתקשר (📞) ולוודא שזה האדם הנכון.
+          </Text>
+        ) : null}
         {pending.length === 0 ? <Empty icon="✅" text="אין בקשות חדשות" /> : null}
         {pending.map((u) => (
           <View key={u.id} style={[s.card, { borderColor: 'rgba(255,162,26,0.45)' }]}>

@@ -10,7 +10,7 @@ import { displayPhone, docExists, formatTime } from '../util';
 import { googleMapsUrl, wazeUrl } from '../location';
 import LevelPicker, { Level } from '../components/LevelPicker';
 
-type Props = { id: string; myName: string; isAdmin: boolean; ringing: boolean; onBack: () => void };
+type Props = { id: string; myName: string; myPhone: string | null; isAdmin: boolean; ringing: boolean; onBack: () => void };
 
 type Ack = { id: string; name: string; phone?: string; response?: 'coming' | 'not_coming'; seenAt?: any };
 type Msg = { id: string; text: string; level: Level; createdAt?: any };
@@ -21,7 +21,7 @@ const LEVEL_ICON: Record<Level, string> = { alarm: '🚨', notify: '🔔', silen
  * דף האירוע: כל ההודעות שיצאו באירוע, תגובה (מגיע / לא יכול),
  * ולמנהל – מי הגיב, שליחת עדכון וחזרה לשגרה.
  */
-export default function AlertScreen({ id, myName, isAdmin, ringing: initialRinging, onBack }: Props) {
+export default function AlertScreen({ id, myName, myPhone, isAdmin, ringing: initialRinging, onBack }: Props) {
   const [alert, setAlert] = useState<any>(undefined);
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [acks, setAcks] = useState<Ack[]>([]);
@@ -31,7 +31,6 @@ export default function AlertScreen({ id, myName, isAdmin, ringing: initialRingi
   const [draftLevel, setDraftLevel] = useState<Level>('notify');
   const [posting, setPosting] = useState(false);
   const uid = getAuth().currentUser?.uid;
-  const myPhone = getAuth().currentUser?.phoneNumber ?? null;
   const db = getFirestore();
   const ref = doc(db, 'alerts', id);
 

@@ -13,7 +13,6 @@ import { handleRemoteMessage } from './src/messaging';
 import { docExists } from './src/util';
 import { colors } from './src/ui';
 import LoginScreen from './src/screens/LoginScreen';
-import ProfileScreen from './src/screens/ProfileScreen';
 import PendingScreen from './src/screens/PendingScreen';
 import HomeScreen from './src/screens/HomeScreen';
 import NewAlertScreen from './src/screens/NewAlertScreen';
@@ -64,13 +63,12 @@ export default function App() {
       (snap) => setProfile(docExists(snap) ? (snap.data() as Profile) : null),
       () => setProfile(null)
     );
-    const u2 = user.phoneNumber
-      ? onSnapshot(
-          doc(db, 'admins', user.phoneNumber),
-          (snap) => setIsAdmin(docExists(snap)),
-          () => setIsAdmin(false)
-        )
-      : (setIsAdmin(false), () => {});
+    // מנהל = מסמך admins/{uid}
+    const u2 = onSnapshot(
+      doc(db, 'admins', user.uid),
+      (snap) => setIsAdmin(docExists(snap)),
+      () => setIsAdmin(false)
+    );
     return () => { u1(); u2(); };
   }, [user]);
 
@@ -149,12 +147,10 @@ export default function App() {
         <ActivityIndicator size="large" color={colors.red} />
       </View>
     );
-  } else if (!user) {
+  } else if (!user || !profile) {
     screen = <LoginScreen />;
-  } else if (!profile) {
-    screen = <ProfileScreen />;
   } else if (!approved) {
-    screen = <PendingScreen name={profile.name} />;
+    screen = <PendingScreen name={profile.name} phone={profile.phone} />;
   } else if (route.name === 'new' && isAdmin) {
     screen = <NewAlertScreen onBack={home} onSent={(id) => setRoute({ name: 'alert', id })} />;
   } else if (route.name === 'settings') {
@@ -173,6 +169,7 @@ export default function App() {
         key={route.id}
         id={route.id}
         myName={profile.name}
+        myPhone={profile.phone ?? null}
         isAdmin={!!isAdmin}
         ringing={!!route.ringing}
         onBack={home}

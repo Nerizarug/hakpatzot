@@ -1,55 +1,51 @@
 import React, { useState } from 'react';
-import { Alert, KeyboardAvoidingView, Platform, ScrollView, Text, View, Image } from 'react-native';
-import { getAuth, signInWithPhoneNumber, type ConfirmationResult } from '@react-native-firebase/auth';
+import { Alert, Image, KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
+import { getAuth, signInAnonymously } from '@react-native-firebase/auth';
+import { doc, getFirestore, serverTimestamp, setDoc } from '@react-native-firebase/firestore';
 import { Btn, Field, colors, s } from '../ui';
 import { normalizePhone } from '../util';
 
-/** מספרי הבדיקה של Firebase. למחוק לפני הפצה (יחד עם המספרים ב-Firebase). */
-const TEST_NUMBERS = ['+972555550001', '+972555550002'];
-
-/** כניסה עם מספר טלפון וקוד SMS. */
+/**
+ * הרשמה בלי קוד SMS: שם + טלפון → בקשת הצטרפות שמנהל מאשר ידנית.
+ * החשבון נשמר בטלפון (Firebase Anonymous Auth). התנתקות או מחיקת האפליקציה = הרשמה ואישור מחדש.
+ * המספר לא מאומת – המנהל מוודא אותו (למשל בשיחה) לפני האישור.
+ */
 export default function LoginScreen() {
+  const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
-  const [code, setCode] = useState('');
-  const [confirm, setConfirm] = useState<ConfirmationResult | null>(null);
   const [busy, setBusy] = useState(false);
 
-  async function sendCode() {
+  async function register() {
     const p = normalizePhone(phone);
+    if (name.trim().length < 2) {
+      Alert.alert('חסר שם', 'הכנס שם מלא.');
+      return;
+    }
     if (!p) {
       Alert.alert('מספר לא תקין', 'הכנס מספר נייד, למשל 050-1234567');
       return;
     }
     setBusy(true);
     try {
-      // מספרי בדיקה (מוגדרים ב-Firebase) – מדלגים על בדיקת reCAPTCHA/Play Integrity.
-      // השרת של Firebase מקבל את הדילוג רק למספרי בדיקה, כך שזה לא פותח פרצה למספרים אמיתיים.
       const auth = getAuth();
-      auth.settings.appVerificationDisabledForTesting = TEST_NUMBERS.includes(p);
-      setConfirm(await signInWithPhoneNumber(auth, p));
+      const user = auth.currentUser ?? (await signInAnonymously(auth)).user;
+      await setDoc(doc(getFirestore(), 'users', user.uid), {
+        name: name.trim().slice(0, 40),
+        phone: p,
+        platform: Platform.OS,
+        status: 'pending',
+        createdAt: serverTimestamp(),
+      });
     } catch (e: any) {
-      Alert.alert('שליחת הקוד נכשלה', e?.message ?? String(e));
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function verify() {
-    if (!confirm) return;
-    setBusy(true);
-    try {
-      await confirm.confirm(code.trim());
-    } catch (e: any) {
-      Alert.alert('קוד שגוי', 'נסה שוב');
-    } finally {
+      Alert.alert('ההרשמה נכשלה', e?.message ?? String(e));
       setBusy(false);
     }
   }
 
   return (
     <KeyboardAvoidingView style={s.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScrollView contentContainerStyle={[s.content, { paddingTop: 70 }]} keyboardShouldPersistTaps="handled">
-        <View style={{ alignItems: 'center', marginBottom: 30 }}>
+      <ScrollView contentContainerStyle={[s.content, { paddingTop: 60 }]} keyboardShouldPersistTaps="handled">
+        <View style={{ alignItems: 'center', marginBottom: 26 }}>
           <View
             style={{
               width: 120, height: 120, borderRadius: 60, backgroundColor: colors.redGlow, borderWidth: 1,
@@ -63,35 +59,24 @@ export default function LoginScreen() {
             הקפצות חירום
           </Text>
           <Text style={[s.muted, { textAlign: 'center', marginTop: 6 }]}>
-            {confirm ? 'הכנס את הקוד שנשלח אליך' : 'התחבר עם מספר הטלפון שלך'}
+            הרשמה – מנהל יאשר אותך לפני שתקבל הקפצות
           </Text>
         </View>
 
-        {!confirm ? (
-          <>
-            <Field
-              label="מספר טלפון"
-              value={phone}
-              onChangeText={setPhone}
-              keyboardType="phone-pad"
-              placeholder="050-1234567"
-            />
-            <Btn title={busy ? 'שולח…' : 'שלח קוד ב-SMS'} onPress={sendCode} disabled={busy} big />
-          </>
-        ) : (
-          <>
-            <Field
-              label="הקוד שקיבלת ב-SMS"
-              value={code}
-              onChangeText={setCode}
-              keyboardType="number-pad"
-              maxLength={6}
-              autoFocus
-            />
-            <Btn title={busy ? 'בודק…' : 'אישור'} onPress={verify} disabled={busy || code.length < 6} big />
-            <Btn title="שנה מספר" outline color={colors.muted} onPress={() => { setConfirm(null); setCode(''); }} />
-          </>
-        )}
+        <Field label="שם מלא" value={name} onChangeText={setName} placeholder="ישראל ישראלי" maxLength={40} />
+        <Field
+          label="מספר טלפון"
+          value={phone}
+          onChangeText={setPhone}
+          keyboardType="phone-pad"
+          placeholder="050-1234567"
+        />
+        <Btn
+          title={busy ? 'שולח…' : 'שלח בקשת הצטרפות'}
+          onPress={register}
+          disabled={busy || name.trim().length < 2 || !phone.trim()}
+          big
+        />
       </ScrollView>
     </KeyboardAvoidingView>
   );
