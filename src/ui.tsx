@@ -128,7 +128,7 @@ export function PulseButton({ title, sub, onPress, color = colors.red }: { title
       <Animated.View
         pointerEvents="none"
         style={{
-          ...StyleSheet.absoluteFillObject,
+          ...StyleSheet.absoluteFill,
           borderRadius: 26,
           backgroundColor: color,
           opacity: pulse.interpolate({ inputRange: [0, 1], outputRange: [0.45, 0] }),

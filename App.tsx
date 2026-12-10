@@ -37,7 +37,7 @@ type Route =
 export type Profile = { name: string; phone?: string; status?: 'pending' | 'approved'; fcmToken?: string | null };
 
 /** hakpatzot://alert/<id> – מגיע מההתראה / מסך האזעקה */
-function alertIdFromUrl(url: string | null): string | null {
+function alertIdFromUrl(url: string | null | undefined): string | null {
   const m = url?.match(/^hakpatzot:\/\/alert\/([^/?#]+)/);
   return m ? decodeURIComponent(m[1]) : null;
 }
@@ -110,7 +110,7 @@ export default function App() {
     const sub = AppState.addEventListener('change', (st) => st === 'active' && openPending());
 
     // פתיחה מתוך התראה / מסך אזעקה
-    const openUrl = (url: string | null) => {
+    const openUrl = (url: string | null | undefined) => {
       const id = alertIdFromUrl(url);
       if (id) {
         Alarm.stop();
@@ -193,7 +193,7 @@ export default function App() {
     <SafeAreaView
       style={{ flex: 1, backgroundColor: colors.bg, paddingTop: Platform.OS === 'android' ? StatusBar.currentHeight : 0 }}
     >
-      <StatusBar barStyle="light-content" backgroundColor={colors.bg} />
+      <StatusBar barStyle="light-content" />
       {screen}
     </SafeAreaView>
   );
