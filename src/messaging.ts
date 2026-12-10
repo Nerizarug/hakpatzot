@@ -1,4 +1,5 @@
 import type { RemoteMessage } from '@react-native-firebase/messaging';
+import { getAuth } from '@react-native-firebase/auth';
 import Alarm from '../modules/alarm';
 import { shouldAlertMe } from './distance';
 
@@ -13,6 +14,9 @@ export async function handleRemoteMessage(
   const d = (msg.data ?? {}) as Record<string, string>;
   const id = d.alertId;
   if (!id) return null;
+
+  // מי ששלח את ההקפצה או העדכון לא צריך שהטלפון שלו יצלצל
+  if (d.type !== 'end' && d.from && d.from === getAuth().currentUser?.uid) return null;
 
   switch (d.type) {
     case 'alarm':
