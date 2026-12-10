@@ -56,7 +56,7 @@ export default function HomeScreen({ name, isAdmin, onOpenAlert, onNavigate }: P
   }, [checkPermissions]);
 
   function logout() {
-    Alert.alert('התנתקות', 'אחרי התנתקות לא תקבל הקפצות, וכדי לחזור תצטרך להירשם מחדש ולחכות לאישור מנהל. להמשיך?', [
+    Alert.alert('התנתקות', 'אחרי התנתקות לא תקבל הקפצות עד שתיכנס שוב עם האימייל והסיסמה. להמשיך?', [
       { text: 'ביטול', style: 'cancel' },
       {
         text: 'התנתק',

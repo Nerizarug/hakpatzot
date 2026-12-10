@@ -6,7 +6,7 @@ import { colors, s } from '../ui';
 /** משתמש חדש ממתין לאישור מנהל. עד האישור הוא לא מקבל הקפצות ולא רואה אירועים. */
 export default function PendingScreen({ name, phone }: { name: string; phone?: string }) {
   function logout() {
-    Alert.alert('ביטול הבקשה', 'הבקשה הזו תבוטל, ותצטרך להירשם מחדש. להמשיך?', [
+    Alert.alert('התנתקות', 'תוכל להיכנס שוב עם האימייל והסיסמה שלך. להמשיך?', [
       { text: 'ביטול', style: 'cancel' },
       { text: 'התנתק', style: 'destructive', onPress: () => signOut(getAuth()) },
     ]);
@@ -32,11 +32,11 @@ export default function PendingScreen({ name, phone }: { name: string; phone?: s
           טלפון: {phone?.replace('+972', '0') ?? ''}
         </Text>
         <Text selectable style={[s.muted, { textAlign: 'center', fontSize: 11, marginTop: 6, color: colors.faint }]}>
-          קוד משתמש: {getAuth().currentUser?.uid}
+          {getAuth().currentUser?.email ?? ''}{'\n'}קוד משתמש: {getAuth().currentUser?.uid}
         </Text>
       </View>
       <Pressable onPress={logout} hitSlop={12} style={{ alignSelf: 'center', marginTop: 20 }}>
-        <Text style={{ color: colors.faint, fontSize: 14 }}>שינוי פרטים / ביטול הבקשה</Text>
+        <Text style={{ color: colors.faint, fontSize: 14 }}>התנתק</Text>
       </Pressable>
     </View>
   );
