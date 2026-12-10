@@ -70,6 +70,15 @@
     },
     "runtimeVersion": {
       "policy": "appVersion"
+    },
+    "owner": "nerizarug",
+    "extra": {
+      "eas": {
+        "projectId": "aa31a741-e95f-4eac-93c5-e78e79a804ee"
+      }
+    },
+    "updates": {
+      "url": "https://u.expo.dev/aa31a741-e95f-4eac-93c5-e78e79a804ee"
     }
   }
 }
