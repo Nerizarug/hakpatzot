@@ -22,9 +22,9 @@
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "monochromeImage": "./assets/android-icon-monochrome.png",
-        "backgroundColor": "#F9E202"
+        "backgroundColor": "#0b0b0f"
       },
-      "versionCode": 2
+      "versionCode": 3
     },
     "ios": {
       "bundleIdentifier": "com.nerizarug.hakpatzot",
@@ -66,7 +66,7 @@
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#F9E202"
+      "backgroundColor": "#0b0b0f"
     },
     "runtimeVersion": {
       "policy": "appVersion"
