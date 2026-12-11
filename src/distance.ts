@@ -44,8 +44,13 @@ export async function myPosition(): Promise<Point | null> {
  */
 export async function shouldAlertMe(data: Record<string, string>): Promise<boolean> {
   if (data.force === '1') return true; // המנהל בחר "כולם"
-  const radius = Alarm.getRadiusKm();
-  if (!radius || radius <= 0) return true; // המשתמש בחר "כל מרחק"
+
+  // הטווח הקובע: הקטן מבין מה שהמשתמש הגדיר לעצמו ומה שהמנהל קבע לאירוע
+  const mine = Alarm.getRadiusKm();
+  const admin = parseFloat(data.maxKm);
+  const limits = [mine, admin].filter((r) => r > 0 && isFinite(r));
+  if (!limits.length) return true; // אין שום הגבלת מרחק
+  const radius = Math.min(...limits);
 
   const lat = parseFloat(data.lat);
   const lng = parseFloat(data.lng);

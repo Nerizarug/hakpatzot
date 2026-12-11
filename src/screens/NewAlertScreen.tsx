@@ -20,7 +20,10 @@ export default function NewAlertScreen({ onBack, onSent }: Props) {
   const [placeId, setPlaceId] = useState<string | null>(null);
   const [details, setDetails] = useState('');
   const [level, setLevel] = useState<Level>('alarm');
-  const [everyone, setEveryone] = useState(false);
+  // מי יקבל: לפי הטווח של כל אחד / עד מרחק שהמנהל קובע / כולם
+  const [reach, setReach] = useState<'personal' | 'radius' | 'everyone'>('personal');
+  const [maxKm, setMaxKm] = useState(15);
+  const everyone = reach === 'everyone';
   const [sms, setSms] = useState(false);
   const [smsExcluded, setSmsExcluded] = useState<Set<string>>(new Set());
   const [sending, setSending] = useState(false);
@@ -57,7 +60,12 @@ export default function NewAlertScreen({ onBack, onSent }: Props) {
     }
     const how =
       level === 'alarm' ? 'כולם יקבלו אזעקה' : level === 'notify' ? 'כולם יקבלו התראה רגילה' : 'בלי התראה – יופיע רק באפליקציה';
-    const who = everyone || !hasPoint ? 'כל המשתמשים' : 'רק מי שבטווח שהגדיר';
+    const who =
+      everyone || !hasPoint
+        ? 'כל המשתמשים'
+        : reach === 'radius'
+          ? `רק מי שנמצא עד ${maxKm} ק"מ מהאירוע`
+          : 'רק מי שבטווח שהגדיר';
     const smsLine = sms && smsTo.length ? `\nSMS ל-${smsTo.length} אנשים` : '';
     Alert.alert('לפתוח אירוע?', `${title.trim()}\n${how}\n${who}${smsLine}`, [
       { text: 'ביטול', style: 'cancel' },
@@ -84,6 +92,8 @@ export default function NewAlertScreen({ onBack, onSent }: Props) {
         details: details.trim(),
         level,
         ignoreRadius: everyone,
+        // טווח שהמנהל קבע – טלפונים רחוקים יותר לא יצלצלו (גם אם בחרו "כל מרחק")
+        ...(reach === 'radius' && hasPoint ? { maxRadiusKm: maxKm } : {}),
         // רק מזהים – המספרים עצמם נשארים ברשימה שגלויה למנהלים בלבד
         smsContactIds: sms ? smsTo.map((c) => c.id) : [],
         status: 'active',
@@ -143,10 +153,23 @@ export default function NewAlertScreen({ onBack, onSent }: Props) {
         <LevelPicker value={level} onChange={setLevel} />
 
         <Text style={s.label}>מי יקבל?</Text>
-        <View style={[s.row, { gap: 8 }]}>
-          <Chip title="📏 לפי טווח" sub="כל אחד לפי המרחק שהגדיר" on={!everyone} onPress={() => setEveryone(false)} style={{ flex: 1 }} />
-          <Chip title="👥 כולם" sub="בלי קשר למרחק" on={everyone} onPress={() => setEveryone(true)} style={{ flex: 1 }} />
+        <View style={[s.row, { gap: 8, flexWrap: 'wrap' }]}>
+          <Chip title="📏 לפי טווח אישי" sub="כל אחד לפי המרחק שהגדיר" on={reach === 'personal'} onPress={() => setReach('personal')} style={{ flexGrow: 1 }} />
+          <Chip title="🎯 עד מרחק" sub="אתה קובע כמה ק״מ" on={reach === 'radius'} onPress={() => setReach('radius')} style={{ flexGrow: 1 }} />
+          <Chip title="👥 כולם" sub="בלי קשר למרחק" on={everyone} onPress={() => setReach('everyone')} style={{ flexGrow: 1 }} />
         </View>
+        {reach === 'radius' ? (
+          <>
+            <View style={[s.row, { gap: 8, flexWrap: 'wrap', marginTop: 10 }]}>
+              {[5, 10, 15, 30, 50].map((km) => (
+                <Chip key={km} title={`${km} ק"מ`} on={maxKm === km} onPress={() => setMaxKm(km)} />
+              ))}
+            </View>
+            <Text style={[s.muted, { marginTop: 8 }]}>
+              רק מי שנמצא עד {maxKm} ק"מ מהאירוע יקבל התראה. מי שהגדיר לעצמו טווח קטן יותר – לפי הטווח שלו. כולם עדיין יראו את האירוע באפליקציה.
+            </Text>
+          </>
+        ) : null}
         {!everyone && !hasPoint ? (
           <Text style={[s.muted, { marginTop: 8 }]}>
             בלי נקודה על המפה אי אפשר לחשב מרחק – כולם יקבלו.
