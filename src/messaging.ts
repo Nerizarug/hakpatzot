@@ -16,7 +16,7 @@ export async function handleRemoteMessage(
   if (!id) return null;
 
   // מי ששלח את ההקפצה או העדכון לא צריך שהטלפון שלו יצלצל
-  if (d.type !== 'end' && d.from && d.from === getAuth().currentUser?.uid) return null;
+  if (d.type !== 'end' && d.sender && d.sender === getAuth().currentUser?.uid) return null;
 
   switch (d.type) {
     case 'alarm':
