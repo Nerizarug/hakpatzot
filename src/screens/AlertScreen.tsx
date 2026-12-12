@@ -12,20 +12,19 @@ import LevelPicker, { Level } from '../components/LevelPicker';
 
 type Props = { id: string; myName: string; myPhone: string | null; isAdmin: boolean; ringing: boolean; onBack: () => void };
 
-type Ack = { id: string; name: string; phone?: string; response?: 'coming' | 'not_coming'; seenAt?: any };
+type Ack = { id: string; name: string; phone?: string; seenAt?: any };
 type Msg = { id: string; text: string; level: Level; createdAt?: any };
 
 const LEVEL_ICON: Record<Level, string> = { alarm: '🚨', notify: '🔔', silent: '🔕' };
 
 /**
- * דף האירוע: כל ההודעות שיצאו באירוע, תגובה (מגיע / לא יכול),
- * ולמנהל – מי הגיב, שליחת עדכון וחזרה לשגרה.
+ * דף האירוע: כל ההודעות שיצאו באירוע.
+ * למנהל – מי ראה, שליחת עדכון וחזרה לשגרה.
  */
 export default function AlertScreen({ id, myName, myPhone, isAdmin, ringing: initialRinging, onBack }: Props) {
   const [alert, setAlert] = useState<any>(undefined);
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [acks, setAcks] = useState<Ack[]>([]);
-  const [mine, setMine] = useState<Ack | null>(null);
   const [ringing, setRinging] = useState(initialRinging);
   const [draft, setDraft] = useState('');
   const [draftLevel, setDraftLevel] = useState<Level>('notify');
@@ -53,15 +52,6 @@ export default function AlertScreen({ id, myName, myPhone, isAdmin, ringing: ini
         onSnapshot(
           collection(db, 'alerts', id, 'acks'),
           (snap) => setAcks(snap?.docs.map((d) => ({ id: d.id, ...(d.data() as any) })) ?? []),
-          () => {}
-        )
-      );
-    }
-    if (uid) {
-      subs.push(
-        onSnapshot(
-          doc(db, 'alerts', id, 'acks', uid),
-          (snap) => setMine(docExists(snap) ? ({ id: uid, ...(snap.data() as any) }) : null),
           () => {}
         )
       );
@@ -97,12 +87,6 @@ export default function AlertScreen({ id, myName, myPhone, isAdmin, ringing: ini
     Alarm.consumePendingAlertId();
     setRinging(false);
     markSeen();
-  }
-
-  function respond(response: 'coming' | 'not_coming') {
-    if (ringing) silence();
-    if (!uid) return;
-    setDoc(ackRef(), { name: myName, phone: myPhone, response, respondedAt: serverTimestamp() }, { merge: true }).catch(() => {});
   }
 
   async function postUpdate() {
@@ -170,9 +154,6 @@ export default function AlertScreen({ id, myName, myPhone, isAdmin, ringing: ini
   const loc = alert.location ?? {};
   const waze = wazeUrl(loc);
   const gmaps = googleMapsUrl(loc);
-  const coming = acks.filter((a) => a.response === 'coming');
-  const notComing = acks.filter((a) => a.response === 'not_coming');
-  const seenOnly = acks.filter((a) => !a.response);
 
   return (
     <KeyboardAvoidingView style={s.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -216,12 +197,6 @@ export default function AlertScreen({ id, myName, myPhone, isAdmin, ringing: ini
           ))}
         </View>
 
-        <Text style={s.h2}>התגובה שלך</Text>
-        <View style={[s.row, { gap: 10 }]}>
-          <Btn title="✓ מגיע" color={colors.green} outline={mine?.response !== 'coming'} onPress={() => respond('coming')} style={{ flex: 1 }} />
-          <Btn title="✗ לא יכול" color={colors.muted} outline={mine?.response !== 'not_coming'} onPress={() => respond('not_coming')} style={{ flex: 1 }} />
-        </View>
-
         {isAdmin ? (
           <>
             {/* שליחת עדכון */}
@@ -240,19 +215,16 @@ export default function AlertScreen({ id, myName, myPhone, isAdmin, ringing: ini
             </View>
             <Btn title={posting ? 'שולח…' : 'שלח עדכון'} onPress={postUpdate} disabled={posting || !draft.trim()} color={colors.surface2} />
 
-            {/* מי הגיב – גלוי רק למנהלים */}
-            <Text style={s.h2}>
-              מגיעים ({coming.length}) · לא יכולים ({notComing.length}) · ראו ({seenOnly.length})
-            </Text>
+            {/* מי ראה – גלוי רק למנהלים */}
+            <Text style={s.h2}>ראו את האירוע ({acks.length})</Text>
             <Text style={[s.muted, { marginBottom: 6 }]}>🔒 הרשימה גלויה רק למנהלים</Text>
-            {[...coming, ...notComing, ...seenOnly].map((a) => (
+            {acks.map((a) => (
               <View
                 key={a.id}
                 style={[s.row, { justifyContent: 'space-between', paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: colors.border }]}
               >
                 <Text style={s.p}>
-                  {a.response === 'coming' ? '🟢 ' : a.response === 'not_coming' ? '⚪ ' : '👁 '}
-                  {a.name}
+                  👁 {a.name}
                 </Text>
                 {a.phone ? (
                   <Text style={[s.muted, { color: colors.blue }]} onPress={() => Linking.openURL(`tel:${a.phone}`)}>
